@@ -354,7 +354,7 @@ def plan_with_llm(llm, state: dict, plan: dict) -> dict:
     # Some models send the sentences as a list; join them into one paragraph.
     if isinstance(raw, (list, tuple)):
         raw = " ".join(str(part).strip() for part in raw if str(part).strip())
-    tradeoffs = str(raw).strip()
+    tradeoffs = drop_contradictions(str(raw).strip(), flight)
     if dropped:
         tradeoffs += f" I cut {', '.join(dropped)} to stay inside the budget."
     plan["tradeoffs"] = tradeoffs.strip()
@@ -362,6 +362,26 @@ def plan_with_llm(llm, state: dict, plan: dict) -> dict:
     month = date.fromisoformat(plan["depart"]).month
     plan["read"] = diagnosis(destination(state["destination"]), month, plan, state)
     return plan
+
+
+STOPS_CLAIM = re.compile(r"\b(one|two|1|2)[- ]stops?\b|\blayovers?\b|\bconnecting flight\b", re.IGNORECASE)
+NONSTOP_CLAIM = re.compile(r"\bnon-?stop\b|\bdirect flight\b", re.IGNORECASE)
+
+
+def drop_contradictions(text: str, flight: dict) -> str:
+    """Remove trade-off sentences that describe the flight wrongly.
+
+    The model writes the trade-offs, but the code knows the flight it actually picked:
+    a sentence calling a nonstop flight "one-stop" (or the reverse) is dropped rather
+    than shown next to a boarding pass that says otherwise.
+    """
+    if not text:
+        return text
+    nonstop = not flight.get("stops")
+    wrong = STOPS_CLAIM if nonstop else NONSTOP_CLAIM
+    sentences = re.split(r"(?<=[.!?])\s+", text)
+    kept = [sentence for sentence in sentences if not wrong.search(sentence)]
+    return " ".join(kept).strip()
 
 
 def choose_destination_with_llm(llm, state: dict, candidates: list[dict]) -> tuple[str, str, str | None]:

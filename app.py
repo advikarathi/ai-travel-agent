@@ -10,9 +10,12 @@ import streamlit as st
 
 from lark import export, extras, look
 from lark.agent import respond
+from lark.fares import check_fare
 from lark.llm import LLMError, LLMRateLimited, is_configured, settings
 from lark.parse import VIBE_WORDS
 from lark.storage import SAVED_TRIPS, load_trips, save_trip
+
+FARE_WATCH_LIMIT = 5  # saved trips re-priced per "Check fares" press
 
 st.set_page_config(page_title="Lark", page_icon=":material/flight_takeoff:", layout="wide")
 
@@ -300,6 +303,24 @@ trips = load_trips()
 with st.expander(f"Saved trips ({len(trips)})", icon=":material/bookmarks:"):
     if trips:
         st.dataframe(trips, hide_index=True)
+        # Fare watch: re-price each saved trip's flight and say whether it got cheaper.
+        st.caption("Is now a good time to book? Check whether your saved flights got cheaper.")
+        if st.button("Check fares", key="check_fares", icon=":material/notifications:"):
+            watched = trips[-FARE_WATCH_LIMIT:]  # the newest few keep the check quick
+            with st.spinner(f"Re-pricing {len(watched)} saved trip{'s' if len(watched) > 1 else ''}..."):
+                results = [(trip, check_fare(trip)) for trip in watched]
+            drops = 0
+            for trip, result in reversed(results):
+                line = f"**{trip['destination']}, {trip['depart']}:** {result['message']}"
+                if result["status"] == "cheaper":
+                    drops += 1
+                    st.success(line, icon=":material/trending_down:")
+                elif result["status"] == "pricier":
+                    st.warning(line, icon=":material/trending_up:")
+                else:
+                    st.info(line, icon=":material/info:")
+            if drops:
+                st.toast(f"{drops} saved trip{'s' if drops > 1 else ''} got cheaper.", icon=":material/notifications_active:")
     else:
         st.caption("Nothing saved yet. Plan a trip and press Save trip.")
 

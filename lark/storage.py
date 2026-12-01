@@ -25,6 +25,11 @@ FIELDS = [
     "activities",
     "chosen_by",
     "tradeoffs",
+    # kept so fare watch (lark/fares.py) can search the same route again later
+    "origin_code",
+    "dest_code",
+    "flight_price",
+    "flight_source",
 ]
 
 
@@ -48,7 +53,16 @@ def trip_row(plan: dict) -> dict:
         "activities": "; ".join(item["name"] for item in plan["activities"]),
         "chosen_by": plan.get("chosen_by", "rules"),
         "tradeoffs": plan.get("tradeoffs", ""),
+        "origin_code": plan.get("origin_code", ""),
+        "dest_code": plan.get("dest_code", ""),
+        "flight_price": flight["price"],
+        "flight_source": plan.get("sources", {}).get("flights", ""),
     }
+
+
+def _header(path: Path) -> list[str]:
+    with path.open(newline="", encoding="utf-8") as handle:
+        return next(csv.reader(handle), [])
 
 
 def save_trip(plan: dict, path: Path | None = None) -> dict:
@@ -56,6 +70,14 @@ def save_trip(plan: dict, path: Path | None = None) -> dict:
     row = trip_row(plan)
     path.parent.mkdir(parents=True, exist_ok=True)
     new_file = not path.exists() or path.stat().st_size == 0
+    if not new_file and _header(path) != FIELDS:
+        # A file saved by an older version of Lark: rewrite it with today's columns
+        # (old rows get blanks in the new ones) so every row lines up.
+        old_rows = load_trips(path)
+        with path.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=FIELDS, extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(old_rows)
     with path.open("a", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS)
         if new_file:
