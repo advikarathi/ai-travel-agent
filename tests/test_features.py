@@ -34,6 +34,43 @@ def test_comparing_cities_never_looks_up_live_fares(monkeypatch, fake_llm):
     assert len(calls) == 1  # only the chosen city gets a live lookup
 
 
+def _live_fares_over_for(monkeypatch, pricey: set[str], extra: int = 5000) -> list[str]:
+    """Live fares that are far over budget for some airports and missing for the rest."""
+    import lark.live
+    from lark.plan import flight_options
+
+    looked_up = []
+
+    def fake_flights(orig, dest, depart, ret, travelers):
+        looked_up.append(dest["iata"])
+        if dest["iata"] not in pricey:
+            return None
+        options = flight_options(orig, dest, date.fromisoformat(depart).month, travelers)
+        return [dict(option, price=option["price"] + extra) for option in options]
+
+    monkeypatch.setattr(lark.live, "flights", fake_flights)
+    return looked_up
+
+
+def test_pick_over_budget_on_live_fares_switches_city(monkeypatch, fake_llm):
+    first = respond("Surprise me from Boston, $3000, a week in May, two of us", today=TODAY)["plan"]
+    first_code = first["dest_code"]
+    looked_up = _live_fares_over_for(monkeypatch, {first_code})
+    plan = respond("Surprise me from Boston, $3000, a week in May, two of us", today=TODAY)["plan"]
+    assert plan["fits"] and plan["dest_code"] != first_code
+    assert plan["destination_pick"]["switched_from"] == first["city"]
+    assert "live fares" in plan["destination_pick"]["why"]
+    assert looked_up == [first_code, plan["dest_code"]]
+
+
+def test_switching_city_stops_after_two_tries(monkeypatch, fake_llm):
+    every_code = {city["iata"] for city in CITIES.values()}
+    looked_up = _live_fares_over_for(monkeypatch, every_code)
+    plan = respond("Surprise me from Boston, $3000, a week in May, two of us", today=TODAY)["plan"]
+    assert not plan["fits"] and "switched_from" not in plan["destination_pick"]
+    assert len(looked_up) == 3  # the pick plus two backups, then Lark says it's over
+
+
 def test_bad_city_pick_falls_back_to_rules(fake_llm):
     fake_llm.destination_override = {"slug": "atlantis", "why": "Nice."}
     plan = respond("Surprise me from Boston, $3000, a week in May, two of us", today=TODAY)["plan"]

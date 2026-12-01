@@ -483,6 +483,38 @@ def narrate(state: dict, plan: dict) -> str:
     return line
 
 
+MAX_REFITS = 2  # extra live fare lookups at most, so a plan stays quick
+
+
+def refit_destination(current: dict, plan: dict, pick_note: dict, candidates: list[dict], runner: str | None) -> dict:
+    """Cities are compared on estimates; if live fares push the pick over budget, try the next best fit.
+
+    Tries the model's runner-up first, then the cheapest cities that fit on estimates. Keeps the
+    first plan that fits on live fares; if none does, the original pick stands and narrate()
+    says how far over it is.
+    """
+    first = current["destination"]
+    backups = [runner] if runner else []
+    backups += [row["slug"] for row in candidates if row["fits"] and row["slug"] not in backups]
+    for slug in [slug for slug in backups if slug != first][:MAX_REFITS]:
+        trial = dict(current, destination=slug, last_surprise=slug)
+        backup = build_plan(trial)
+        if backup["fits"]:
+            current.update(trial)
+            first_name, new_name = CITIES[first]["name"], CITIES[slug]["name"]
+            pick_note.update(
+                by="llm" if slug == runner and pick_note.get("by") == "llm" else "rules",
+                why=(
+                    f"{first_name} looked like the best fit on estimated prices, but live fares put it over "
+                    f"your budget, so I switched to {new_name}, the next best fit."
+                ),
+                runner_up=None,
+                switched_from=first_name,
+            )
+            return backup
+    return plan
+
+
 def respond(
     message: str, state: dict | None = None, today: date | None = None, current_plan: dict | None = None
 ) -> dict:
@@ -526,6 +558,8 @@ def respond(
 
     surprised = bool(current.get("surprise") and not current.get("destination"))
     pick_note = None
+    runner = None
+    candidates: list[dict] = []
     if surprised:
         # Same set-up build_plan does, so every city is priced for this exact trip.
         if current.get("travelers") is None:
@@ -545,6 +579,8 @@ def respond(
             for row in candidates
         ]
     plan = build_plan(current)
+    if surprised and not plan["fits"]:
+        plan = refit_destination(current, plan, pick_note, candidates, runner)
     city = destination(current["destination"])
     plan["lat"], plan["lon"] = city["lat"], city["lon"]
     plan["weather"] = extras.weather(city["lat"], city["lon"], plan["depart"], plan["nights"], today=today)
