@@ -15,6 +15,8 @@ CARRIERS = {
     "mexico": [("Aeroméxico", "AM"), ("United", "UA"), ("Volaris", "Y4")],
     "iceland": [("Icelandair", "FI"), ("Delta", "DL")],
     "morocco": [("Royal Air Maroc", "AT"), ("Iberia", "IB")],
+    "canada": [("Air Canada", "AC"), ("Porter", "PD"), ("Delta", "DL")],
+    "korea": [("Korean Air", "KE"), ("Asiana", "OZ"), ("Delta", "DL")],
     "domestic": [("Delta", "DL"), ("JetBlue", "B6"), ("United", "UA")],
 }
 

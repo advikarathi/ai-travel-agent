@@ -6,6 +6,7 @@ from datetime import date
 
 import lark.extras as extras
 from lark.agent import respond
+from lark.catalog import CITIES
 
 TODAY = date(2026, 11, 9)
 LISBON = "Two of us, Boston to Lisbon, 5 nights in June, $3200"
@@ -17,10 +18,10 @@ def test_llm_picks_the_city_and_says_why(fake_llm):
     plan = result["plan"]
     assert [task for task, _ in fake_llm.calls] == ["extract", "destination", "plan"]
     candidates = fake_llm.calls[1][1]["candidates"]
-    assert len(candidates) == 10 and all("estimated_total" in c for c in candidates)
+    assert len(candidates) == len(CITIES) and all("estimated_total" in c for c in candidates)
     pick = plan["destination_pick"]
     assert pick["by"] == "llm" and plan["city"] in pick["why"]
-    assert len(pick["compared"]) == 10
+    assert len(pick["compared"]) == len(CITIES)
     assert result["reply"].startswith("You asked me to choose, so I picked " + plan["city"])
 
 

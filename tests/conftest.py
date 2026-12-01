@@ -64,16 +64,22 @@ def fake_llm(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def no_live_prices(monkeypatch):
-    """Tests never call Google Flights; the planner falls back to estimates."""
+def no_live_prices(monkeypatch, tmp_path):
+    """Tests never call Google Flights; the planner falls back to estimates.
+
+    The cache points at an empty temp file, so fares saved by real runs of the app
+    (data/flight_cache.json) never leak into a test.
+    """
     import lark.live
 
     monkeypatch.setattr(lark.live, "_fetch", lambda *args: None)
+    monkeypatch.setattr(lark.live, "CACHE", tmp_path / "flight_cache.json")
 
 
 @pytest.fixture(autouse=True)
-def no_free_extras(monkeypatch):
-    """Tests never call Open-Meteo or Wikipedia."""
+def no_free_extras(monkeypatch, tmp_path):
+    """Tests never call Open-Meteo or Wikipedia, or read their real cache."""
     import lark.extras
 
     monkeypatch.setattr(lark.extras, "_get_json", lambda *args, **kwargs: None)
+    monkeypatch.setattr(lark.extras, "CACHE", tmp_path / "extras_cache.json")
