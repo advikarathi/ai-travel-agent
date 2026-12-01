@@ -14,6 +14,7 @@ Everything it uses is free: an OpenAI-compatible LLM (the school's Claude server
 - **Answers questions about the trip.** "What should I pack?", "Is this too rushed?", "Why not the nonstop?" are answered from the plan, without replanning it.
 - **Photos and maps.** Destination and landmark photos from Wikipedia, and a map of each day's stops.
 - **Take it with you.** Download the plan as a PDF or add it to your calendar (.ics), and save trips to a CSV file.
+- **Fare watch.** Under *Saved trips*, **Check fares** searches each saved trip's route and dates again and says whether the flight got cheaper since you saved it, so you know whether to book now or wait.
 
 ## How it works
 
@@ -28,11 +29,22 @@ Each chat turn goes through `lark.agent.respond(message, state, current_plan)`:
 
 ## Run it
 
+Windows (PowerShell):
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 copy .env.example .env          # then set LARK_LLM_API_KEY, LARK_LLM_BASE_URL, LARK_LLM_MODEL
 .\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+macOS or Linux:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+cp .env.example .env            # then set LARK_LLM_API_KEY, LARK_LLM_BASE_URL, LARK_LLM_MODEL
+.venv/bin/python -m streamlit run app.py
 ```
 
 Then open http://localhost:8501.
@@ -51,10 +63,12 @@ Read from `.streamlit/secrets.toml`, then environment variables, then `.env`:
 ## Tests and evaluation
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest            # 50 tests, fake model, no network, no cost
+.\.venv\Scripts\python.exe -m pytest            # 62 tests, fake model, no network, no cost
 .\.venv\Scripts\python.exe evaluate.py           # the 10-request evaluation set against the real model
 .\.venv\Scripts\python.exe evaluate.py --estimates   # same, without live fares (faster)
 ```
+
+On macOS or Linux, use `.venv/bin/python` in place of `.\.venv\Scripts\python.exe`.
 
 `evaluate.py` runs 10 realistic requests (including a destination search and a deliberately tight budget) and reports how many plans came back, stayed under budget, added up, used the LLM's own pick and got live fares, plus the time per plan. Results are saved to `data/eval_results.csv`.
 
@@ -89,7 +103,7 @@ lark/look.py        the travel-style layout
 lark/links.py       booking and map links
 lark/export.py      PDF and calendar export
 lark/storage.py     saved trips CSV
-server.py, static/  the earlier FastAPI version
+lark/fares.py       fare watch: re-price a saved trip's flight
 tests/              pytest suite (fake model, no network)
 ```
 
@@ -97,4 +111,5 @@ tests/              pytest suite (fake model, no network)
 
 - Hotel and activity prices are estimates; there's no free, allowed source for live hotel rates.
 - 10 destinations, each with a hand-picked inventory of stays and activities.
+- Fare watch checks when you press the button; it doesn't send alerts on its own yet.
 - Google Flights can change its page, which would stop live fares until `fast-flights` is updated; estimates take over meanwhile.

@@ -55,7 +55,7 @@ CITIES: dict[str, dict] = {
         ],
         "activities": [
             {"name": "Walk the Marais", "area": "Le Marais", "price": 0, "per": "party", "hours": 2, "tags": ["walking"], "note": "Courtyards, falafel, a bookstore. No ticket required."},
-            {"name": "Tate of the Seine picnic", "area": "the Seine", "price": 16, "per": "person", "hours": 2, "tags": ["food", "quiet"], "note": "Cheese, a baguette, a quay. Call it lunch."},
+            {"name": "Picnic on the Seine quays", "area": "the Seine", "price": 16, "per": "person", "hours": 2, "tags": ["food", "quiet"], "note": "Cheese, a baguette, a quay. Call it lunch."},
             {"name": "Musée d'Orsay, opening hour", "area": "7th", "price": 16, "per": "person", "hours": 2, "tags": ["art", "museum"], "note": "Clocks, impressionists, and a museum that used to be a station."},
             {"name": "Sainte-Chapelle", "area": "Île de la Cité", "price": 13, "per": "person", "hours": 1, "tags": ["museum"], "note": "Go up the stairs. The glass does the rest."},
             {"name": "Canal Saint-Martin at dusk", "area": "10th", "price": 18, "per": "person", "hours": 2, "tags": ["nightlife", "food"], "note": "A glass of something and the bridges lighting up."},
