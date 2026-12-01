@@ -158,3 +158,41 @@ def test_calendar_and_pdf_exports():
     assert f"DTSTART;VALUE=DATE:{plan['depart'].replace('-', '')}" in ics
     pdf = export.to_pdf(plan)
     assert pdf.startswith(b"%PDF") and len(pdf) > 1500
+
+
+# ---- asking for something specific -------------------------------------------------
+def test_clubbing_counts_as_nightlife():
+    from lark.parse import extract_vibes
+
+    state = {"vibes": []}
+    extract_vibes("i want to add a clubbing night", state)
+    assert state["vibes"] == ["nightlife"]
+
+
+def test_planner_sees_the_request_and_landing_times(fake_llm):
+    respond(LISBON + ", and a night out at a club", today=TODAY)
+    payload = next(p for task, p in fake_llm.calls if task == "plan")
+    assert "club" in payload["request"]
+    assert all("arrive_time" in flight for flight in payload["options"]["flights"])
+    assert any(a["name"] == "Bairro Alto bars, then Pink Street" for a in payload["options"]["activities"])
+
+
+def test_answers_can_suggest_options_not_in_the_plan(fake_llm):
+    first = respond(LISBON, today=TODAY)
+    respond("what else is there to do at night?", state=first["state"], today=TODAY, current_plan=first["plan"])
+    payload = fake_llm.calls[-1][1]
+    others = payload["plan"]["other_options"]
+    planned = {a["name"] for a in first["plan"]["activities"]}
+    assert others and not planned & {o["name"] for o in others}
+    assert any("nightlife" in o["tags"] for o in others)
+
+
+def test_nothing_is_planned_before_the_plane_lands(fake_llm):
+    plan = respond("Two of us, Boston to Tokyo, 6 nights in April, $9000", today=TODAY)["plan"]
+    flight = plan["flights"][plan["flight_index"]]
+    assert flight["arrive_time"].endswith("+1")
+    names = {a["name"] for a in plan["activities"]}
+    assert plan["days"][0]["title"] == "Travel day"
+    assert not names & set(plan["days"][0]["items"])
+    placed = [item for day in plan["days"] for item in day["items"] if item in names]
+    assert sorted(placed) == sorted(names)

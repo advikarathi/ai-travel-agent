@@ -71,13 +71,21 @@ Return exactly these keys:
           {"title": short theme for the day, "activity_ids": ids from your activity_ids,
            "note": one sentence of free-time advice (no new paid bookings, no prices)}
           Use every chosen activity exactly once. Keep the last day light.
+          dates[0] is the day the flight leaves. If the flight's arrive_time ends in "+1",
+          the traveler lands on dates[1]: put no activities on any day before they land, and
+          on the landing day only if they land before 2 PM. Say so in that day's note.
           If weather is given, put outdoor activities on dry days and museums, food and
           indoor picks on wet ones, and mention the weather in that day's note.
           Respect profile when given: pace "relaxed" = at most one paid activity a day,
           "packed" = fill the days; walking "minimal" = skip walking-heavy picks;
           diet = suit food picks and notes to it.
   "tradeoffs": 2-4 plain sentences on what you traded and why (e.g. cheaper flight vs better
-               room, which vibe got the most time, what was left out). Quote only prices from options."""
+               room, which vibe got the most time, what was left out). Quote only prices from options.
+
+request is the traveler's latest message. If it asks for something specific (a club night, a
+museum day), include the option that matches it best even if that means trading something else,
+and say what you traded. Call each option what it is: if none really matches, say plainly in
+tradeoffs that Lark has no such option for this city and name the closest one you used."""
 
 DESTINATION_SYSTEM = """You are the destination desk of Lark, a budget-first trip planner.
 The traveler has not picked a city. Each candidate is already priced for their exact party,
@@ -93,7 +101,11 @@ Return exactly these keys:
 ANSWER_SYSTEM = """You are Lark, a budget-first trip planner. The traveler already has the plan below
 and is asking a question about it. Answer from the plan (flight, stay, days, budget, weather,
 profile) plus general travel knowledge. Use 2-5 short, specific sentences in plain words.
-Quote only prices that appear in the plan; never invent prices, opening hours or bookings.
+Quote only prices that appear in the plan or in other_options; never invent prices, opening
+hours or bookings. For "what else is there" questions, name the matching picks from
+other_options first, with their prices, then you may add well-known neighbourhoods or streets
+from general knowledge, without prices. Never say there is nothing to do when other_options
+has a match. If they want one added, say what to type (for example "add Bars of El Born").
 If they really want the plan changed, say what to type (for example "make it cheaper").
 
 Return exactly one key:
@@ -238,7 +250,7 @@ def _activity_options(plan: dict, state: dict) -> list[dict]:
     ]
 
 
-def plan_with_llm(llm, state: dict, plan: dict) -> dict:
+def plan_with_llm(llm, state: dict, plan: dict, request: str = "") -> dict:
     """Let the model choose from the priced options, then audit the choice in code.
 
     Returns the plan, updated with the model's choice when it holds up.
@@ -262,6 +274,7 @@ def plan_with_llm(llm, state: dict, plan: dict) -> dict:
                 "preference": state.get("preference") or "balanced",
                 "profile": state.get("profile") or {},
             },
+            "request": request,
             "dates": dates,
             "weather": [
                 {"date": day["date"], "summary": day["summary"], "high_f": day["high"], "low_f": day["low"], "wet": day["wet"]}
@@ -270,7 +283,7 @@ def plan_with_llm(llm, state: dict, plan: dict) -> dict:
             "weather_kind": (plan.get("weather") or [{}])[0].get("kind"),
             "options": {
                 "flights": [
-                    {key: flight[key] for key in ("id", "carrier", "via", "duration", "depart_time", "price")}
+                    {key: flight.get(key) for key in ("id", "carrier", "via", "duration", "depart_time", "arrive_time", "price")}
                     for flight in plan["flights"]
                 ],
                 "stays": [
@@ -332,8 +345,16 @@ def plan_with_llm(llm, state: dict, plan: dict) -> dict:
     days = pick.get("days")
     if isinstance(days, list) and len(days) == plan["nights"] and not dropped:
         built = []
+        # The traveler can't do anything before the plane lands: move those picks to the landing day or later.
+        lands = min(landing_offset(flight.get("arrive_time")), plan["nights"] - 1)
+        days = [day if isinstance(day, dict) else {} for day in days]
+        early = [i for day in days[:lands] for i in day.get("activity_ids") or []]
+        for offset in range(lands):
+            days[offset] = {"title": "Travel day", "activity_ids": [], "note": "In the air or in transit; you land the next day."}
+        for index, item in enumerate(early):
+            target = days[lands + 1 + index % max(1, plan["nights"] - lands - 1)] if plan["nights"] - lands > 1 else days[lands]
+            target["activity_ids"] = list(target.get("activity_ids") or []) + [item]
         for offset, day in enumerate(days):
-            day = day if isinstance(day, dict) else {}
             when = start + timedelta(days=offset)
             items = [by_id[i]["name"] for i in day.get("activity_ids") or [] if i in chosen_ids]
             note = str(day.get("note") or "").strip()
@@ -413,6 +434,26 @@ def choose_destination_with_llm(llm, state: dict, candidates: list[dict]) -> tup
     return pick["slug"], str(why).strip(), runner
 
 
+def _other_options(plan: dict, state: dict) -> list[dict]:
+    """Lark's activities in this city that aren't in the plan, priced for this party."""
+    slug = state.get("destination")
+    if slug not in CITIES:
+        return []
+    chosen = {a.get("name") for a in plan["activities"]}
+    travelers = int(plan["travelers"])
+    return [
+        {"name": item["name"], "area": item["area"], "cost": activity_cost(item, travelers), "tags": list(item["tags"]), "note": item["note"]}
+        for item in CITIES[slug]["activities"]
+        if item["name"] not in chosen
+    ]
+
+
+def landing_offset(arrive_time: str | None) -> int:
+    """Days after departure that the flight lands: "9:45 PM+1" -> 1, "6:20 PM" -> 0."""
+    match = re.search(r"\+(\d+)\s*$", str(arrive_time or ""))
+    return int(match.group(1)) if match else 0
+
+
 def plan_brief(plan: dict, state: dict) -> dict:
     """What the model needs to answer questions about a plan."""
     flight = plan["flights"][plan["flight_index"]]
@@ -430,6 +471,7 @@ def plan_brief(plan: dict, state: dict) -> dict:
         "stay": {k: stay.get(k) for k in ("name", "area", "style", "rating", "nightly", "total")},
         "meals": plan["meals"],
         "activities": [{k: a.get(k) for k in ("name", "area", "cost", "note")} for a in plan["activities"]],
+        "other_options": _other_options(plan, state),
         "days": [{"day": d["label"], "title": d["title"], "items": d["items"]} for d in plan["days"]],
         "weather": plan.get("weather") or [],
         "season": plan.get("season"),
@@ -588,7 +630,7 @@ def respond(
         plan["destination_pick"] = pick_note
     current["_surprised"] = surprised
     try:
-        plan = plan_with_llm(llm, current, plan)
+        plan = plan_with_llm(llm, current, plan, request=text)
     except LLMBadOutput:
         plan["chosen_by"] = "rules"
         plan["tradeoffs"] = ""

@@ -23,7 +23,8 @@ def test_city_is_complete(slug):
     city = CITIES[slug]
     assert set(city) == FIELDS
     assert city["region"] in CARRIERS
-    assert len(city["hotels"]) == 4 and len(city["activities"]) == 6
+    assert len(city["hotels"]) == 4 and len(city["activities"]) == 7
+    assert any("nightlife" in activity["tags"] for activity in city["activities"])
     assert all(set(a["tags"]) <= TAGS and a["per"] in ("person", "party") for a in city["activities"])
     assert all(h["nightly"] > 0 and h["sleeps"] >= 1 for h in city["hotels"])
     assert not city["best_months"] & city["tough_months"]

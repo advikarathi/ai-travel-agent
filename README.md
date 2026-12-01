@@ -63,7 +63,7 @@ Read from `.streamlit/secrets.toml`, then environment variables, then `.env`:
 ## Tests and evaluation
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest            # 106 tests, fake model, no network, no cost
+.\.venv\Scripts\python.exe -m pytest            # 110 tests, fake model, no network, no cost
 .\.venv\Scripts\python.exe evaluate.py           # the 10-request evaluation set against the real model
 .\.venv\Scripts\python.exe evaluate.py --estimates   # same, without live fares (faster)
 ```

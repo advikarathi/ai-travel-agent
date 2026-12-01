@@ -32,6 +32,7 @@ CITIES: dict[str, dict] = {
             {"name": "LX Factory afternoon", "area": "Alcântara", "price": 0, "per": "party", "hours": 2, "tags": ["walking", "food"], "note": "Bookshops, leftover warehouses, a late lunch."},
             {"name": "Sintra and Pena", "area": "Sintra", "price": 42, "per": "person", "hours": 6, "tags": ["adventure", "view"], "note": "A train and a palace in the fog. Give it a whole day."},
             {"name": "Fado in Alfama", "area": "Alfama", "price": 35, "per": "person", "hours": 2, "tags": ["nightlife", "food"], "note": "A small room, a singer, a glass of wine."},
+            {"name": "Bairro Alto bars, then Pink Street", "area": "Bairro Alto", "price": 20, "per": "person", "hours": 3, "tags": ["nightlife"], "note": "Drinks spill into the lanes; the clubs on Pink Street run until dawn."},
         ],
     },
     "paris": {
@@ -60,6 +61,7 @@ CITIES: dict[str, dict] = {
             {"name": "Sainte-Chapelle", "area": "Île de la Cité", "price": 13, "per": "person", "hours": 1, "tags": ["museum"], "note": "Go up the stairs. The glass does the rest."},
             {"name": "Canal Saint-Martin at dusk", "area": "10th", "price": 18, "per": "person", "hours": 2, "tags": ["nightlife", "food"], "note": "A glass of something and the bridges lighting up."},
             {"name": "Louvre, late slot", "area": "1st", "price": 22, "per": "person", "hours": 3, "tags": ["museum", "art"], "note": "One wing, not the whole palace. Leave while you still like it."},
+            {"name": "Bars of rue Oberkampf", "area": "Oberkampf", "price": 25, "per": "person", "hours": 3, "tags": ["nightlife"], "note": "Cheap pints, loud music and a late crowd, a short walk from the canal."},
         ],
     },
     "rome": {
@@ -88,6 +90,7 @@ CITIES: dict[str, dict] = {
             {"name": "Villa Borghese park", "area": "Villa Borghese", "price": 0, "per": "party", "hours": 2, "tags": ["quiet", "walking"], "note": "Rent nothing. Just walk until the city feels far away."},
             {"name": "Testaccio market lunch", "area": "Testaccio", "price": 18, "per": "person", "hours": 2, "tags": ["food"], "note": "A neighborhood market, a plate of something Roman, no performance."},
             {"name": "Aperitivo in Monti", "area": "Monti", "price": 15, "per": "person", "hours": 2, "tags": ["nightlife", "food"], "note": "A spritz and the little streets behind the forum."},
+            {"name": "Testaccio club night", "area": "Testaccio", "price": 20, "per": "person", "hours": 3, "tags": ["nightlife"], "note": "Romans go out late; the clubs around Monte Testaccio fill after midnight."},
         ],
     },
     "barcelona": {
@@ -116,6 +119,7 @@ CITIES: dict[str, dict] = {
             {"name": "Sagrada Família", "area": "Eixample", "price": 30, "per": "person", "hours": 2, "tags": ["museum", "art"], "note": "Book a time. Look up longer than you look at your phone."},
             {"name": "Vermut hour", "area": "Sant Antoni", "price": 10, "per": "person", "hours": 1, "tags": ["food", "nightlife"], "note": "A vermouth, a snack, and the evening starting properly."},
             {"name": "Gothic Quarter morning", "area": "Barri Gòtic", "price": 0, "per": "party", "hours": 2, "tags": ["walking", "history"], "note": "Go early, before the cruise groups, when it still feels like a neighborhood."},
+            {"name": "Bars of El Born", "area": "El Born", "price": 25, "per": "person", "hours": 3, "tags": ["nightlife"], "note": "Cocktail bars in old stone streets, then on to a club by the beach."},
         ],
     },
     "london": {
@@ -144,6 +148,7 @@ CITIES: dict[str, dict] = {
             {"name": "Sky Garden", "area": "the City", "price": 0, "per": "party", "hours": 1, "tags": ["view"], "note": "Book the free slot. The city looks organized from up here."},
             {"name": "Dishoom breakfast", "area": "Covent Garden", "price": 22, "per": "person", "hours": 1, "tags": ["food"], "note": "Bacon naan, chai, a queue that moves. Do it once."},
             {"name": "West End, cheap seat", "area": "Soho", "price": 35, "per": "person", "hours": 3, "tags": ["nightlife", "art"], "note": "A same-week ticket. The play matters less than being in the room."},
+            {"name": "Shoreditch night out", "area": "Shoreditch", "price": 30, "per": "person", "hours": 3, "tags": ["nightlife"], "note": "Bars, live music and clubs packed into a few East London streets."},
         ],
     },
     "tokyo": {
@@ -172,6 +177,7 @@ CITIES: dict[str, dict] = {
             {"name": "Standing sushi in Shimbashi", "area": "Shimbashi", "price": 28, "per": "person", "hours": 1, "tags": ["food"], "note": "A counter, a few pieces, no ceremony past the fish."},
             {"name": "teamLab Planets", "area": "Toyosu", "price": 32, "per": "person", "hours": 2, "tags": ["art"], "note": "You will take your shoes off and walk through water. Book ahead."},
             {"name": "A day in Kamakura", "area": "Kamakura", "price": 38, "per": "person", "hours": 7, "tags": ["walking", "history"], "note": "The train south, a great buddha, the sea at the end of the street."},
+            {"name": "Golden Gai bars", "area": "Shinjuku", "price": 25, "per": "person", "hours": 2, "tags": ["nightlife"], "note": "Six-seat bars in tiny alleys; some charge a small cover at the door."},
         ],
     },
     "mexico-city": {
@@ -200,6 +206,7 @@ CITIES: dict[str, dict] = {
             {"name": "Tacos al pastor after dark", "area": "Condesa", "price": 12, "per": "person", "hours": 1, "tags": ["food", "nightlife"], "note": "Stand up, order two, then a third. This is the meal."},
             {"name": "Coyoacán and Frida's house", "area": "Coyoacán", "price": 18, "per": "person", "hours": 4, "tags": ["museum", "walking"], "note": "A blue house, a market, a slower borough. Book the museum."},
             {"name": "Xochimilco boats", "area": "Xochimilco", "price": 28, "per": "person", "hours": 3, "tags": ["adventure", "food"], "note": "Trajineras, music, a messy good afternoon on the canals."},
+            {"name": "Mezcal bars in Roma Norte", "area": "Roma Norte", "price": 20, "per": "person", "hours": 3, "tags": ["nightlife"], "note": "Small mezcal bars and late dance floors around Álvaro Obregón."},
         ],
     },
     "reykjavik": {
@@ -228,6 +235,7 @@ CITIES: dict[str, dict] = {
             {"name": "Sky Lagoon", "area": "Kópavogur", "price": 85, "per": "person", "hours": 3, "tags": ["quiet"], "note": "The ritual soak. It is the expensive hour and it is worth naming out loud."},
             {"name": "Golden Circle day", "area": "the countryside", "price": 110, "per": "person", "hours": 8, "tags": ["adventure", "view"], "note": "Geysers, a waterfall, a rift in the earth. A full day, a real tour."},
             {"name": "A rye bar in the evening", "area": "Downtown", "price": 22, "per": "person", "hours": 2, "tags": ["nightlife", "food"], "note": "Small bars, wool coats, a short walk home in the wind."},
+            {"name": "Laugavegur bar crawl", "area": "Downtown", "price": 35, "per": "person", "hours": 3, "tags": ["nightlife"], "note": "Start at happy hour; drinks are pricey and the bars stay busy past 2 AM on weekends."},
         ],
     },
     "new-orleans": {
@@ -256,6 +264,7 @@ CITIES: dict[str, dict] = {
             {"name": "A po'boy at Parkway", "area": "Mid-City", "price": 16, "per": "person", "hours": 1, "tags": ["food"], "note": "Dressed. Eat it before you get back on the streetcar."},
             {"name": "Frenchmen Street", "area": "Marigny", "price": 15, "per": "person", "hours": 3, "tags": ["nightlife"], "note": "Music spilling out of small rooms. Duck into whichever sounds right."},
             {"name": "Cemetery and neighborhood tour", "area": "Treme", "price": 28, "per": "person", "hours": 2, "tags": ["history", "walking"], "note": "Go with a local guide. The city is not a backdrop."},
+            {"name": "A show at Tipitina's", "area": "Uptown", "price": 25, "per": "person", "hours": 3, "tags": ["nightlife"], "note": "The city's famous music club; check who is playing that night."},
         ],
     },
     "marrakech": {
@@ -284,6 +293,7 @@ CITIES: dict[str, dict] = {
             {"name": "Jardin Majorelle", "area": "Ville Nouvelle", "price": 18, "per": "person", "hours": 1, "tags": ["art", "quiet"], "note": "Blue walls, a cactus garden, a timed ticket."},
             {"name": "Rooftop breakfast", "area": "Medina", "price": 14, "per": "person", "hours": 1, "tags": ["food"], "note": "Mint tea, bread, a view of satellite dishes and storks."},
             {"name": "Hammam hour", "area": "Medina", "price": 30, "per": "person", "hours": 2, "tags": ["quiet"], "note": "Steam, rest, and a reset in the middle of a loud city."},
+            {"name": "Rooftop drinks in Gueliz", "area": "Gueliz", "price": 20, "per": "person", "hours": 2, "tags": ["nightlife"], "note": "The new town is where Marrakech goes out; bars and clubs are mostly here."},
         ],
     },
     "amsterdam": {
@@ -312,6 +322,7 @@ CITIES: dict[str, dict] = {
             {"name": "Bike through Vondelpark", "area": "Vondelpark", "price": 15, "per": "person", "hours": 3, "tags": ["adventure", "walking"], "note": "Rent for the afternoon and ride like a local: steady, no helmet drama."},
             {"name": "Foodhallen", "area": "Oud-West", "price": 22, "per": "person", "hours": 1, "tags": ["food"], "note": "An old tram depot full of food stalls. Share three things."},
             {"name": "Canal cruise at dusk", "area": "Canal Ring", "price": 20, "per": "person", "hours": 1, "tags": ["view", "nightlife"], "note": "The bridges light up and the city finally slows down."},
+            {"name": "Rembrandtplein bars and clubs", "area": "Rembrandtplein", "price": 25, "per": "person", "hours": 3, "tags": ["nightlife"], "note": "Bars around the square, with clubs that stay open late on weekends."},
         ],
     },
     "dublin": {
@@ -340,6 +351,7 @@ CITIES: dict[str, dict] = {
             {"name": "Guinness Storehouse", "area": "St James's Gate", "price": 32, "per": "person", "hours": 2, "tags": ["food", "view"], "note": "The pint at the top comes with a view of the whole city."},
             {"name": "Trad session at The Cobblestone", "area": "Smithfield", "price": 15, "per": "person", "hours": 3, "tags": ["nightlife"], "note": "Live Irish music most nights. Get a drink and a corner."},
             {"name": "St Stephen's Green and Grafton Street", "area": "City Centre", "price": 0, "per": "party", "hours": 2, "tags": ["walking", "quiet"], "note": "A park loop, then the street buskers. Free, and very Dublin."},
+            {"name": "Camden Street pubs", "area": "Camden Street", "price": 25, "per": "person", "hours": 3, "tags": ["nightlife"], "note": "Where Dubliners go out: pubs, late bars and a few clubs on one street."},
         ],
     },
     "berlin": {
@@ -368,6 +380,7 @@ CITIES: dict[str, dict] = {
             {"name": "Neues Museum", "area": "Museum Island", "price": 16, "per": "person", "hours": 2, "tags": ["museum", "art"], "note": "Nefertiti, and a building that kept its war scars on purpose."},
             {"name": "Street Food Thursday at Markthalle Neun", "area": "Kreuzberg", "price": 20, "per": "person", "hours": 2, "tags": ["food", "nightlife"], "note": "A market hall full of stalls on Thursday evenings."},
             {"name": "Bike Tempelhofer Feld", "area": "Tempelhof", "price": 12, "per": "person", "hours": 2, "tags": ["adventure", "quiet"], "note": "Ride down an old airport runway. Bring a picnic."},
+            {"name": "A Kreuzberg club night", "area": "Kreuzberg", "price": 25, "per": "person", "hours": 4, "tags": ["nightlife"], "note": "Berlin's clubs start late and run into the morning; door policies are strict."},
         ],
     },
     "prague": {
@@ -396,6 +409,7 @@ CITIES: dict[str, dict] = {
             {"name": "Letná beer garden", "area": "Letná", "price": 10, "per": "person", "hours": 2, "tags": ["food", "nightlife", "view"], "note": "Cheap beer and the best view of the bridges."},
             {"name": "Petřín Hill", "area": "Malá Strana", "price": 2, "per": "person", "hours": 2, "tags": ["view", "quiet"], "note": "Take the funicular up and walk down through the orchards."},
             {"name": "Jazz at Reduta", "area": "New Town", "price": 15, "per": "person", "hours": 2, "tags": ["nightlife"], "note": "A small jazz club with decades of history."},
+            {"name": "Wine bars of Vinohrady", "area": "Vinohrady", "price": 15, "per": "person", "hours": 2, "tags": ["nightlife"], "note": "Relaxed wine bars and pubs away from the Old Town crowds."},
         ],
     },
     "athens": {
@@ -424,6 +438,7 @@ CITIES: dict[str, dict] = {
             {"name": "Central Market and souvlaki", "area": "Monastiraki", "price": 15, "per": "person", "hours": 1, "tags": ["food"], "note": "Walk the market, then eat souvlaki standing up."},
             {"name": "Cape Sounion day trip", "area": "Sounion", "price": 35, "per": "person", "hours": 6, "tags": ["adventure", "view", "history"], "note": "A coastal bus to the Temple of Poseidon. Stay for sunset."},
             {"name": "Anafiotika and Plaka walk", "area": "Plaka", "price": 0, "per": "party", "hours": 2, "tags": ["walking", "quiet"], "note": "White island-style houses tucked under the Acropolis."},
+            {"name": "Psyrri bars", "area": "Psyrri", "price": 20, "per": "person", "hours": 3, "tags": ["nightlife"], "note": "Bars and live music in lanes below the Acropolis; the night starts late."},
         ],
     },
     "madrid": {
@@ -452,6 +467,7 @@ CITIES: dict[str, dict] = {
             {"name": "Tapas crawl in La Latina", "area": "La Latina", "price": 30, "per": "person", "hours": 3, "tags": ["food", "nightlife"], "note": "One small plate and one drink per bar. Sunday is the big day."},
             {"name": "Flamenco show", "area": "Centro", "price": 45, "per": "person", "hours": 2, "tags": ["nightlife", "art"], "note": "A small tablao, not a stadium. Book a late show."},
             {"name": "Toledo day trip", "area": "Toledo", "price": 30, "per": "person", "hours": 7, "tags": ["adventure", "history"], "note": "Half an hour by fast train to a walled medieval city."},
+            {"name": "Malasaña bars", "area": "Malasaña", "price": 20, "per": "person", "hours": 3, "tags": ["nightlife"], "note": "Madrid's indie bar district; people go out after 11 PM and stay late."},
         ],
     },
     "montreal": {
@@ -480,6 +496,7 @@ CITIES: dict[str, dict] = {
             {"name": "Smoked meat at Schwartz's", "area": "The Plateau", "price": 18, "per": "person", "hours": 1, "tags": ["food"], "note": "Order it medium fat, with a pickle. Expect a line."},
             {"name": "Montreal Museum of Fine Arts", "area": "Golden Square Mile", "price": 25, "per": "person", "hours": 2, "tags": ["museum", "art"], "note": "A big, varied collection across several buildings."},
             {"name": "Bagels at St-Viateur", "area": "Mile End", "price": 6, "per": "person", "hours": 1, "tags": ["food", "quiet"], "note": "Hot from the wood-fired oven. Sesame is the classic."},
+            {"name": "Boulevard Saint-Laurent bars", "area": "Plateau", "price": 25, "per": "person", "hours": 3, "tags": ["nightlife"], "note": "The Main is lined with bars and clubs from Sherbrooke up to Mont-Royal."},
         ],
     },
     "cancun": {
@@ -508,6 +525,7 @@ CITIES: dict[str, dict] = {
             {"name": "Playa Delfines", "area": "Hotel Zone", "price": 0, "per": "party", "hours": 3, "tags": ["quiet", "view"], "note": "A free public beach with the best view in the Hotel Zone."},
             {"name": "Tacos at Mercado 28", "area": "Downtown", "price": 15, "per": "person", "hours": 1, "tags": ["food"], "note": "Where locals eat downtown, at a fraction of Hotel Zone prices."},
             {"name": "Coco Bongo", "area": "Hotel Zone", "price": 85, "per": "person", "hours": 4, "tags": ["nightlife"], "note": "A club and a stage show at once. Go once, go late."},
+            {"name": "Party Center bars", "area": "Hotel Zone", "price": 30, "per": "person", "hours": 3, "tags": ["nightlife"], "note": "The Hotel Zone strip of bars and clubs; some charge cover at the door."},
         ],
     },
     "san-juan": {
@@ -536,6 +554,7 @@ CITIES: dict[str, dict] = {
             {"name": "Bioluminescent bay kayak", "area": "Fajardo", "price": 60, "per": "person", "hours": 3, "tags": ["adventure", "nightlife"], "note": "Paddle at night through water that glows. Go on a dark, moonless night."},
             {"name": "La Placita de Santurce", "area": "Santurce", "price": 15, "per": "person", "hours": 3, "tags": ["nightlife", "food"], "note": "A market square by day and a street party on weekend nights."},
             {"name": "Kiosks at Piñones", "area": "Piñones", "price": 15, "per": "person", "hours": 2, "tags": ["food", "quiet"], "note": "Fried snacks from beachside kiosks. Try the alcapurrias."},
+            {"name": "Calle San Sebastián bars", "area": "Old San Juan", "price": 20, "per": "person", "hours": 3, "tags": ["nightlife"], "note": "Old San Juan's bar street, busiest on weekend nights."},
         ],
     },
     "seoul": {
@@ -564,6 +583,7 @@ CITIES: dict[str, dict] = {
             {"name": "N Seoul Tower", "area": "Namsan", "price": 20, "per": "person", "hours": 2, "tags": ["view"], "note": "Walk up Namsan and go to the observatory at dusk."},
             {"name": "Hongdae night out", "area": "Hongdae", "price": 20, "per": "person", "hours": 3, "tags": ["nightlife", "food"], "note": "Street performers, small bars and late-night fried chicken."},
             {"name": "Bukhansan hike", "area": "Bukhansan", "price": 0, "per": "party", "hours": 6, "tags": ["adventure", "view"], "note": "Granite peaks reachable by subway and bus. Start early."},
+            {"name": "Itaewon bars and clubs", "area": "Itaewon", "price": 25, "per": "person", "hours": 3, "tags": ["nightlife"], "note": "An international crowd, rooftop bars and clubs that run until morning."},
         ],
     },
 }
