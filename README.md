@@ -27,6 +27,36 @@ Each chat turn goes through `lark.agent.respond(message, state, current_plan)`:
 5. **The LLM chooses and writes**: one flight, one stay, the activities, a day-by-day plan matched to the weather and the traveler's profile, and the trade-offs it made.
 6. **Code checks the choice.** Totals are recomputed from the options. Over budget: the priciest extras are trimmed. Anything invented: the rule-based plan is used instead, and the app says so.
 
+## Design, as built
+
+The storyboard and UML diagrams match the code in this repo.
+
+**Storyboard.** A new traveler's path through the app, from one sentence to a saved trip.
+
+![Six-panel storyboard of a traveler planning a Lisbon trip with Lark](docs/storyboard.png)
+
+**Use case diagram.** What the traveler can do, and the outside services Lark relies on.
+
+![Lark use case diagram](docs/use-case-diagram.png)
+
+**Component diagram.** 12 components in four layers: interface, agent, planning and data.
+
+![Lark component diagram](docs/component-diagram.png)
+
+**Activity diagram.** The core use case, "Plan a trip", across the traveler, the agent, the LLM and the planner.
+
+![Lark activity diagram for planning a trip](docs/activity-diagram.png)
+
+### What changed since Milestones I and II
+
+| | Then | Now, and why |
+|---|---|---|
+| Milestone I | Project Pulse, a group-project tracker on Google Docs | Pivoted to Lark after feedback that the app needed Python and real value from an LLM |
+| Milestone II | Streamlit app, 29 tests, old FastAPI version kept for reference | 115 tests; the FastAPI files were removed so the repo matches the app |
+| AI design | The LLM read the request and picked the trip; code audited the pick | The LLM also picks the city and answers questions; code also checks what it says about flights and other cities |
+| Features | 10 cities; plan, change, save | 20 cities, plus the destination finder, weather, travel profile, PDF and calendar export, and fare watch |
+| Diagrams | Drawn for Project Pulse | Redrawn for Lark as built |
+
 ## Run it
 
 Windows (PowerShell):
@@ -70,7 +100,7 @@ Read from `.streamlit/secrets.toml`, then environment variables, then `.env`:
 
 On macOS or Linux, use `.venv/bin/python` in place of `.\.venv\Scripts\python.exe`.
 
-`evaluate.py` runs 10 realistic requests (including a destination search and a deliberately tight budget) and reports how many plans came back, stayed under budget, added up, used the LLM's own pick and got live fares, plus the time per plan. Results are saved to `data/eval_results.csv`.
+`evaluate.py` runs 10 realistic requests (from a solo weekend to a family week, plus a destination search) and reports how many plans came back, stayed under budget, added up, used the LLM's own pick and got live fares, plus the time per plan. Results are saved to `data/eval_results.csv`.
 
 ## Deploy (Streamlit Community Cloud, free)
 
@@ -105,11 +135,30 @@ lark/export.py      PDF and calendar export
 lark/storage.py     saved trips CSV
 lark/fares.py       fare watch: re-price a saved trip's flight
 tests/              pytest suite (fake model, no network)
+docs/               storyboard and UML diagrams
 ```
+
+## Progress since Milestone II
+
+The remaining tasks from our Milestone II check-in, and what happened to each:
+
+| Remaining task at Milestone II | Status | What happened |
+|---|---|---|
+| Test live fares across routes and dates | Done | Live Google fares answered on 8 of 10 evaluation trips |
+| Find a free source for hotel prices | Dropped | None is free and allowed; we kept labeled estimates with links to live rates |
+| Add more destinations | Done | Doubled from 10 to 20, each with stays, activities and a night out |
+| Speed up a plan for the live demo | Measured | Median 16 s per plan with live fares; slowest 18 s |
+| Test the chat changes | Done | Cheaper, nicer room, more food and shorter all have tests; checked live with the real model |
+| Update the storyboard and UML diagrams | Done | Redrawn for Lark, including fare watch (see above) |
+| Write the final README | Done | This file |
+
+Latest evaluation (Dec 1, real model, live fares): 10/10 plans came back, 10/10 stayed under budget, 10/10 totals added up and 10/10 used the model's own pick. An earlier run found one destination search going $172 over once live fares arrived; Lark now switches to the next city that fits.
 
 ## Limits
 
 - Hotel and activity prices are estimates; there's no free, allowed source for live hotel rates.
 - 20 destinations (Amsterdam, Athens, Barcelona, Berlin, Cancún, Dublin, Lisbon, London, Madrid, Marrakech, Mexico City, Montreal, New Orleans, Paris, Prague, Reykjavik, Rome, San Juan, Seoul, Tokyo), each with a hand-picked inventory of stays and activities.
 - Fare watch checks when you press the button; it doesn't send alerts on its own yet.
+- A plan takes about 16 seconds, mostly waiting on live fares and the model.
+- Saved trips live in a CSV file on one computer; there are no accounts yet.
 - Google Flights can change its page, which would stop live fares until `fast-flights` is updated; estimates take over meanwhile.
