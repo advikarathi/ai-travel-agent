@@ -110,3 +110,12 @@ def test_wrong_nonstop_claim_is_dropped():
 def test_correct_claims_are_kept():
     text = "I took the nonstop flight. Food got the most time."
     assert drop_contradictions(text, {"stops": 0}) == text
+
+
+def test_claims_about_other_cities_are_dropped():
+    from lark.agent import drop_city_claims
+
+    text = ("The Red Tree House leaves room in the budget. "
+            "Mexico City is the only city Lark covers here, so this is simply the best fit.")
+    assert drop_city_claims(text) == "The Red Tree House leaves room in the budget."
+    assert drop_city_claims("Fado was left out to stay under budget.") == "Fado was left out to stay under budget."

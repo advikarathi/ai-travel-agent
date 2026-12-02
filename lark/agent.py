@@ -85,7 +85,9 @@ Return exactly these keys:
 request is the traveler's latest message. If it asks for something specific (a club night, a
 museum day), include the option that matches it best even if that means trading something else,
 and say what you traded. Call each option what it is: if none really matches, say plainly in
-tradeoffs that Lark has no such option for this city and name the closest one you used."""
+tradeoffs that Lark has no such option for this city and name the closest one you used.
+The city is already decided. Write only about this trip's flight, stay and activities; never
+comment on other cities or on which places Lark covers."""
 
 DESTINATION_SYSTEM = """You are the destination desk of Lark, a budget-first trip planner.
 The traveler has not picked a city. Each candidate is already priced for their exact party,
@@ -375,7 +377,7 @@ def plan_with_llm(llm, state: dict, plan: dict, request: str = "") -> dict:
     # Some models send the sentences as a list; join them into one paragraph.
     if isinstance(raw, (list, tuple)):
         raw = " ".join(str(part).strip() for part in raw if str(part).strip())
-    tradeoffs = drop_contradictions(str(raw).strip(), flight)
+    tradeoffs = drop_city_claims(drop_contradictions(str(raw).strip(), flight))
     if dropped:
         tradeoffs += f" I cut {', '.join(dropped)} to stay inside the budget."
     plan["tradeoffs"] = tradeoffs.strip()
@@ -387,6 +389,17 @@ def plan_with_llm(llm, state: dict, plan: dict, request: str = "") -> dict:
 
 STOPS_CLAIM = re.compile(r"\b(one|two|1|2)[- ]stops?\b|\blayovers?\b|\bconnecting flight\b", re.IGNORECASE)
 NONSTOP_CLAIM = re.compile(r"\bnon-?stop\b|\bdirect flight\b", re.IGNORECASE)
+# The plan step only sees one city, so anything it says about Lark's other cities is a guess.
+OTHER_CITIES_CLAIM = re.compile(
+    r"\bonly (city|destination|place)\b|\b(cities|destinations|places) (that )?(Lark|we|I) (cover|covers|know|knows|offer|offers)\b",
+    re.IGNORECASE,
+)
+
+
+def drop_city_claims(text: str) -> str:
+    """Remove sentences about which cities Lark covers."""
+    sentences = re.split(r"(?<=[.!?])\s+", text)
+    return " ".join(s for s in sentences if not OTHER_CITIES_CLAIM.search(s)).strip()
 
 
 def drop_contradictions(text: str, flight: dict) -> str:

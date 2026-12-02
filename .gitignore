@@ -8,3 +8,5 @@ __pycache__/
 data/*.json
 data/saved_trips.csv
 data/eval_results.csv
+# local check scripts
+_checks/
