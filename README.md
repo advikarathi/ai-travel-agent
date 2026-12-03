@@ -65,7 +65,7 @@ The storyboard and UML diagrams match the code in this repo.
 | | Then | Now, and why |
 |---|---|---|
 | Milestone I | Project Pulse, a group-project tracker on Google Docs | Pivoted to Lark after feedback that the app needed Python and real value from an LLM |
-| Milestone II | Streamlit app, 29 tests, old FastAPI version kept for reference | 115 tests; the FastAPI files were removed so the repo matches the app |
+| Milestone II | Streamlit app, 29 tests, old FastAPI version kept for reference | 117 tests; the FastAPI files were removed so the repo matches the app |
 | AI design | The LLM read the request and picked the trip; code audited the pick | The LLM also picks the city and answers questions; code also checks what it says about flights and other cities |
 | Features | 10 cities; plan, change, save | 20 cities, plus the destination finder, weather, travel profile, PDF and calendar export, and fare watch |
 | Diagrams | Drawn for Project Pulse | Redrawn for Lark as built |
@@ -106,7 +106,7 @@ Read from `.streamlit/secrets.toml`, then environment variables, then `.env`:
 ## Tests and evaluation
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest            # 115 tests, fake model, no network, no cost
+.\.venv\Scripts\python.exe -m pytest            # 117 tests, fake model, no network, no cost
 .\.venv\Scripts\python.exe evaluate.py           # the 10-request evaluation set against the real model
 .\.venv\Scripts\python.exe evaluate.py --estimates   # same, without live fares (faster)
 ```
