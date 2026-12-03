@@ -16,6 +16,19 @@ Everything it uses is free: an OpenAI-compatible LLM (the school's Claude server
 - **Take it with you.** Download the plan as a PDF or add it to your calendar (.ics), and save trips to a CSV file.
 - **Fare watch.** Under *Saved trips*, **Check fares** searches each saved trip's route and dates again and says whether the flight got cheaper since you saved it, so you know whether to book now or wait.
 
+## Who it's for and how it would make money
+
+**The problem.** Planning a trip on a budget takes many tabs, and you only learn the total at the end. Students start from a budget, not a place.
+
+**The user.** College students and recent grads planning short trips with one or two friends. Our persona is Riya, a Boston college senior with $3,200 for five nights with her roommate.
+
+**Revenue (proposed; the app earns nothing yet).**
+
+1. **Affiliate commissions.** Booking.com pays affiliates a share of its commission (we assume 25–40%). Viator pays 8% on completed bookings and GetYourGuide up to 8%. The optional `LARK_BOOKING_AID` setting is how this would be switched on.
+2. **Lark Plus** at $4.99 a month for automatic fare-watch alerts and group trips.
+
+**Illustrative math (assumptions, not real terms).** On Riya's demo trip, a $640 stay at an assumed 15% commission is about $96; Lark's 25–40% share is $24–$38. One $84 tour at 8% adds about $7. That is roughly $30–$45 per booked trip.
+
 ## How it works
 
 Each chat turn goes through `lark.agent.respond(message, state, current_plan)`:
