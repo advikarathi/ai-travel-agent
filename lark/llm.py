@@ -21,6 +21,7 @@ KEYS = (
     "LARK_LLM_MODEL",
     "LARK_LLM_FALLBACK_MODEL",
     "LARK_BOOKING_AID",  # optional Booking.com affiliate ID, used by lark/links.py
+    "LARK_VIATOR_PID",  # optional Viator partner ID, used by lark/links.py
 )
 # Waits (seconds) between tries when the provider is busy (5xx) or rate-limited (429).
 BACKOFF = (2, 4, 8)

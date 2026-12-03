@@ -48,5 +48,15 @@ def booking(stay: dict, plan: dict) -> str:
     return "https://www.booking.com/searchresults.html?" + urlencode(params)
 
 
+def viator(name: str, plan: dict) -> str:
+    """A Viator search for a paid activity, where tours can be booked."""
+    params = {"text": f"{name}, {plan['city']}"}
+    # Partner ID, read like every other setting; mcid and medium are Viator's link tags.
+    pid = llm.settings().get("LARK_VIATOR_PID")
+    if pid:
+        params.update({"pid": pid, "mcid": "42383", "medium": "link"})
+    return "https://www.viator.com/searchResults/all?" + urlencode(params)
+
+
 def place(name: str, area: str, plan: dict) -> str:
     return maps(f"{name}, {area}, {plan['city']}, {plan['country']}")

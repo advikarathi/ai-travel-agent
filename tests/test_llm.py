@@ -207,3 +207,35 @@ def test_booking_link_has_no_affiliate_id_when_unset(monkeypatch, tmp_path):
 def test_booking_link_carries_affiliate_id_when_set(monkeypatch, tmp_path):
     monkeypatch.setenv("LARK_BOOKING_AID", "1234567")
     assert _booking_query(monkeypatch, tmp_path)["aid"] == ["1234567"]
+
+
+from lark.look import day_route
+
+_TRIP = {
+    "city": "Lisbon",
+    "country": "Portugal",
+    "activities": [
+        {"name": "Sintra and Pena", "area": "Sintra", "cost": 84, "note": "A day trip."},
+        {"name": "Miradouro walk", "area": "Graça", "cost": 0, "note": "Free views."},
+    ],
+}
+
+
+def test_viator_link_has_no_partner_id_when_unset(monkeypatch, tmp_path):
+    monkeypatch.setattr(lark.llm, "ROOT", tmp_path)
+    monkeypatch.delenv("LARK_VIATOR_PID", raising=False)
+    query = parse_qs(urlparse(links.viator("Sintra and Pena", _TRIP)).query)
+    assert query == {"text": ["Sintra and Pena, Lisbon"]}
+
+
+def test_viator_link_carries_partner_id_when_set(monkeypatch, tmp_path):
+    monkeypatch.setattr(lark.llm, "ROOT", tmp_path)
+    monkeypatch.setenv("LARK_VIATOR_PID", "P00012345")
+    query = parse_qs(urlparse(links.viator("Sintra and Pena", _TRIP)).query)
+    assert query["pid"] == ["P00012345"] and query["mcid"] == ["42383"] and query["medium"] == ["link"]
+
+
+def test_only_paid_activities_get_a_viator_link():
+    html = day_route(_TRIP, {"title": "Day 2", "items": ["Sintra and Pena", "Miradouro walk"]})
+    assert html.count("Find tours on Viator") == 1
+    assert html.index("Find tours on Viator") < html.index("Miradouro walk")

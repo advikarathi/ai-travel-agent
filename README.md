@@ -24,7 +24,7 @@ Everything it uses is free: an OpenAI-compatible LLM (the school's Claude server
 
 **Revenue (proposed; the app earns nothing yet).**
 
-1. **Affiliate commissions.** Booking.com pays affiliates a share of its commission (we assume 25–40%). Viator pays 8% on completed bookings and GetYourGuide up to 8%. The optional `LARK_BOOKING_AID` setting is how this would be switched on.
+1. **Affiliate commissions.** Booking.com pays affiliates a share of its commission (we assume 25–40%). Viator pays 8% on completed bookings and GetYourGuide up to 8%. The optional `LARK_BOOKING_AID` and `LARK_VIATOR_PID` settings are how this would be switched on: paid activities already link to Viator tours.
 2. **Lark Plus** at $4.99 a month for automatic fare-watch alerts and group trips.
 
 **Illustrative math (assumptions, not real terms).** On Riya's demo trip, a $640 stay at an assumed 15% commission is about $96; Lark's 25–40% share is $24–$38. One $84 tour at 8% adds about $7. That is roughly $30–$45 per booked trip.
@@ -65,7 +65,7 @@ The storyboard and UML diagrams match the code in this repo.
 | | Then | Now, and why |
 |---|---|---|
 | Milestone I | Project Pulse, a group-project tracker on Google Docs | Pivoted to Lark after feedback that the app needed Python and real value from an LLM |
-| Milestone II | Streamlit app, 29 tests, old FastAPI version kept for reference | 117 tests; the FastAPI files were removed so the repo matches the app |
+| Milestone II | Streamlit app, 29 tests, old FastAPI version kept for reference | 120 tests; the FastAPI files were removed so the repo matches the app |
 | AI design | The LLM read the request and picked the trip; code audited the pick | The LLM also picks the city and answers questions; code also checks what it says about flights and other cities |
 | Features | 10 cities; plan, change, save | 20 cities, plus the destination finder, weather, travel profile, PDF and calendar export, and fare watch |
 | Diagrams | Drawn for Project Pulse | Redrawn for Lark as built |
@@ -102,11 +102,13 @@ Read from `.streamlit/secrets.toml`, then environment variables, then `.env`:
 | `LARK_LLM_BASE_URL` | Any OpenAI-compatible endpoint, such as the school's Claude server or `https://generativelanguage.googleapis.com/v1beta/openai/` |
 | `LARK_LLM_MODEL` | Model name at that endpoint |
 | `LARK_LLM_FALLBACK_MODEL` | Optional backup model, used when the main one is busy, slow or unknown |
+| `LARK_BOOKING_AID` | Optional Booking.com affiliate ID, added to every stay link |
+| `LARK_VIATOR_PID` | Optional Viator partner ID, added to the tour links on paid activities |
 
 ## Tests and evaluation
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest            # 117 tests, fake model, no network, no cost
+.\.venv\Scripts\python.exe -m pytest            # 120 tests, fake model, no network, no cost
 .\.venv\Scripts\python.exe evaluate.py           # the 10-request evaluation set against the real model
 .\.venv\Scripts\python.exe evaluate.py --estimates   # same, without live fares (faster)
 ```

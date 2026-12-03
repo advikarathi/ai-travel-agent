@@ -308,6 +308,12 @@ def day_route(plan: dict, day: dict, sky: dict | None = None, places: dict | Non
         if activity:
             cost = "Free" if not activity["cost"] else money(activity["cost"])
             url = escape(links.place(activity["name"], activity["area"], plan))
+            # Paid activities can be booked as tours; free ones (walks, parks) only need a map.
+            tours = (
+                f' · <a href="{escape(links.viator(activity["name"], plan))}" target="_blank" rel="noopener">Find tours on Viator</a>'
+                if activity["cost"]
+                else ""
+            )
             spot = places.get(activity["name"]) or {}
             photo = (
                 f'<img class="lk-stop-photo" src="{escape(spot["photo"])}" alt="{escape(spot["title"])}" loading="lazy">'
@@ -318,7 +324,7 @@ def day_route(plan: dict, day: dict, sky: dict | None = None, places: dict | Non
                 f'<div class="lk-stop">{photo}<div class="lk-stop-head"><div><b>{escape(activity["name"])}</b> '
                 f'<span class="lk-area">in {escape(activity["area"])}</span></div><span class="lk-cost">{cost}</span></div>'
                 f'<p>{escape(activity["note"])}</p>'
-                f'<a href="{url}" target="_blank" rel="noopener">Open in Maps</a></div>'
+                f'<a href="{url}" target="_blank" rel="noopener">Open in Maps</a>{tours}</div>'
             )
         else:
             stops.append(f'<div class="lk-stop lk-open"><p>{escape(item)}</p></div>')
