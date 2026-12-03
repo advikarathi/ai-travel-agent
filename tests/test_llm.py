@@ -189,3 +189,21 @@ def test_links_carry_the_trip_details():
 
     spot = parse_qs(urlparse(links.place("Pastéis de Belém", "Belém", plan)).query)
     assert spot["query"] == ["Pastéis de Belém, Belém, Lisbon, Portugal"]
+
+
+def _booking_query(monkeypatch, tmp_path):
+    # Point settings at an empty folder so a local .env or secrets.toml can't leak in.
+    monkeypatch.setattr(lark.llm, "ROOT", tmp_path)
+    plan = respond("Two of us, Boston to Lisbon, 5 nights in June, $3200", today=TODAY)["plan"]
+    stay = plan["stays"][plan["stay_index"]]
+    return parse_qs(urlparse(links.booking(stay, plan)).query)
+
+
+def test_booking_link_has_no_affiliate_id_when_unset(monkeypatch, tmp_path):
+    monkeypatch.delenv("LARK_BOOKING_AID", raising=False)
+    assert "aid" not in _booking_query(monkeypatch, tmp_path)
+
+
+def test_booking_link_carries_affiliate_id_when_set(monkeypatch, tmp_path):
+    monkeypatch.setenv("LARK_BOOKING_AID", "1234567")
+    assert _booking_query(monkeypatch, tmp_path)["aid"] == ["1234567"]

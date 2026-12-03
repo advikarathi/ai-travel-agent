@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from urllib.parse import urlencode
 
+from lark import llm
+
 
 def maps(query: str) -> str:
     """A Google Maps search for a place (the documented Maps URLs format)."""
@@ -39,6 +41,10 @@ def booking(stay: dict, plan: dict) -> str:
         "group_adults": plan["travelers"],
         "no_rooms": stay.get("units") or 1,
     }
+    # Affiliate ID, read like every other setting (secrets.toml, env, then .env).
+    aid = llm.settings().get("LARK_BOOKING_AID")
+    if aid:
+        params["aid"] = aid
     return "https://www.booking.com/searchresults.html?" + urlencode(params)
 
 

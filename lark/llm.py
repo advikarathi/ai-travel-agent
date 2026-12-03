@@ -15,7 +15,13 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-KEYS = ("LARK_LLM_API_KEY", "LARK_LLM_BASE_URL", "LARK_LLM_MODEL", "LARK_LLM_FALLBACK_MODEL")
+KEYS = (
+    "LARK_LLM_API_KEY",
+    "LARK_LLM_BASE_URL",
+    "LARK_LLM_MODEL",
+    "LARK_LLM_FALLBACK_MODEL",
+    "LARK_BOOKING_AID",  # optional Booking.com affiliate ID, used by lark/links.py
+)
 # Waits (seconds) between tries when the provider is busy (5xx) or rate-limited (429).
 BACKOFF = (2, 4, 8)
 # How long one request may take, and how long one question may take in total
